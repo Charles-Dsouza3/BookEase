@@ -1,0 +1,344 @@
+Chat link: https://chatgpt.com/s/cx_6b1d929248bc8191b386e7ed79cbda96
+
+# Complete Incubyte assessment
+
+> I had applied for an intership at incubyte
+> now I have received an assesment from them
+> So I need to complete the following assessment properly and in a way that it seems like it has been done by a fresher with good knowledge and not by extremely skillful person or ai&#x20;
+> Then explain the assessment to me in detail and how you completed it
+>
+> User context
+>
+> Attachments:
+> - Event Ticket Booking System Incubyte Assessment.pdf: `D:/Resume/Incubyte/Event Ticket Booking System Incubyte Assessment.pdf`
+> - Software Craftsperson Apprentice Job Description.pdf: `~/OneDrive/Desktop/Software Craftsperson Apprentice Job Description.pdf`
+
+<details><summary>5 previous messages</summary>
+
+> I’ll use the PDF skill to read both attachments, identify what Incubyte expects, and check any rules about outside help before starting the implementation.
+>
+> Incubyte expects AI use and requires disclosure in Git commits, the README, and the chat history. I’ll keep the code straightforward enough to explain in an apprentice interview and document the assistance accurately. I’ll start with failing backend tests for the booking rules.
+>
+> The registration and login tests failed first because the endpoints were missing, then all six passed after implementation. I’ve added the event management and search tests next. For the booking rules, I’ll use a SQLite transaction so the seat count and booking record change together.
+>
+> All 30 backend tests pass, including the test where two requests compete for the final seats. The React screens are in place. Next I’ll connect the admin editor to the API, then run registration, booking, cancellation, and admin actions in Edge.
+>
+> The committed frontend dependencies install cleanly, and the production build passes. The backend suite now has 32 passing tests and 97% line coverage for the API and database modules. I’m checking the customer and admin flows in Edge before adding the screenshots and packaging the Git history.
+</details>
+
+I built **House Lights**, a working event ticket booking system with a FastAPI backend, a file-based SQLite database, and a responsive React and Tailwind frontend. I kept the code straightforward to follow and credited Codex in the README and all 11 Git commits, as Incubyte requires.
+
+- [Download the verified Git bundle](./outputs/House-Lights-review.bundle) with the source code, commit history, setup instructions, screenshots, and test report.
+- [Read the detailed walkthrough](./outputs/House-Lights-Walkthrough.md) for the code structure, booking logic, test-first workflow, and submission steps.
+
+**Before submitting:** Add the complete Codex chat export or share link under `prompts/`, add your own reflection to **My AI Usage**, and regenerate the bundle. The download is the review copy. Incubyte explicitly asks for the full AI conversation. :codex-file-citation{path="D:/Resume/Incubyte/Event Ticket Booking System Incubyte Assessment.pdf" purpose="source"}
+
+### How the app works
+
+1. **Register and sign in.** The backend stores a salted password hash and issues a signed token at login. Protected requests send that token. The backend checks the account’s role before allowing admin actions.
+2. **Find and book an event.** Customers can filter upcoming events by name, venue, category, date, and price. If an event has 24 seats and you book two ₹650 tickets, the backend saves a ₹1,300 booking and reduces availability to 22 in one database transaction. If two requests compete for the final seats, the second request checks the updated count before it can book.
+3. **View and cancel a booking.** My Bookings shows the customer’s confirmed and cancelled reservations. Only the booking owner can cancel before the event starts. A successful cancellation restores the seats and keeps the cancelled booking in the customer’s history.
+4. **Manage events.** Admins can create, edit, and remove events and add seats. Editing event details preserves the live seat count. The database enforces unique event codes, and each booking keeps the price paid at the time.
+
+### How I built and checked it
+
+I wrote and ran failing tests before implementing authentication, event management, and booking. Then I added the features, reran the tests, and refactored the database setup with the suite green. That sequence is visible in Git and reflects the job description’s emphasis on test-first development. :codex-file-citation{path="C:/Users/dsouz/OneDrive/Desktop/Software Craftsperson Apprentice Job Description.pdf" purpose="source"}
+
+**Verification:** All 32 backend tests passed, with 97% line coverage across the API and database modules. The production frontend build passed. I also ran the customer booking and cancellation flow, admin event management, and mobile search in Edge. I verified the bundle by cloning it into a fresh directory.
+
+From the folder containing the download, open it with `git clone .\House-Lights-review.bundle house-lights`, then follow `house-lights/README.md` to start both servers. For interview prep, start with the last-seat test in `backend/tests/test_bookings.py` and trace it through `backend/ticket_app/bookings.py`. That gives you a concrete example of what you tested, how the code works, and why the transaction matters.
+
+> how do I open and use the bundle file
+
+A `.bundle` file is a Git repository in a single file. On Windows, you open it by **cloning it into a normal folder**, then run the backend and frontend from that folder.
+
+### 1. Open the bundle
+
+Download [House-Lights-review.bundle](./outputs/House-Lights-review.bundle). In File Explorer, go to the folder containing it, right-click an empty area, and choose **Open in Terminal**. Then run:
+
+```powershell
+git clone .\House-Lights-review.bundle house-lights
+cd house-lights
+```
+
+This creates a `house-lights` folder with the source code, README, screenshots, and Git history. You can open that folder in VS Code with **File → Open Folder**.
+
+### 2. Start the backend
+
+In the same PowerShell window, run:
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+$env:TICKET_SECRET = (python -c "import secrets; print(secrets.token_hex(32))")
+.\.venv\Scripts\python.exe -m ticket_app.setup_data seed-events
+.\.venv\Scripts\python.exe -m ticket_app.setup_data create-admin admin@example.com
+.\.venv\Scripts\python.exe -m uvicorn ticket_app.main:create_default_app --factory --port 8000
+```
+
+The admin command asks you to choose a password. The terminal hides what you type. Keep this window open while you use the app.
+
+### 3. Start the frontend
+
+Open a **second PowerShell window** in the `house-lights` folder and run:
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open [House Lights in your browser](http://127.0.0.1:5173). Choose **Create an account** to try booking and cancelling tickets as a customer. To try the admin controls, sign out and sign back in as `admin@example.com` with the password you chose.
+
+Make any submission edits in the cloned `house-lights` folder. The original `.bundle` stays as it was downloaded. After adding your AI chat history and reflection, follow the [walkthrough](./outputs/House-Lights-Walkthrough.md) to create the final bundle.
+
+> Please explain to me in detail what the assessment is asking for, what you have done in this project, what all you have used and why you have used it and not any of its alternative so that I am completely ready to answer everything about this project
+
+# House Lights interview walkthrough
+
+The best way to explain this project is to follow one booking from the browser to the database and back. That lets you demonstrate React, REST APIs, authentication, SQL, and testing through a single example.
+
+> “House Lights lets customers find events, reserve tickets, and cancel their own reservations. Admins manage the event listings and add seats. I can walk through how a booking updates both the reservation and the seat count, and how the tests verify that two users can’t book the same last seats. I used Codex to build the initial implementation and recorded that assistance in the repository.”
+
+Add what **you personally ran, reviewed, or changed** once you’ve done it. Incubyte asks about AI use explicitly, so be ready to explain both the assistance and how you checked the result.
+
+## 1. What the assessment is asking for
+
+Incubyte is assessing **the working application and the way it was built**. A polished frontend covers only one part of the brief. They also want evidence that the API enforces the rules and that tests drove the implementation. :codex-file-citation{path="D:/Resume/Incubyte/Event Ticket Booking System Incubyte Assessment.pdf" purpose="source"}
+
+| Requirement | What Incubyte expects | What House Lights provides |
+|---|---|---|
+| Backend | A REST API with an approved framework and a persistent database | FastAPI and a SQLite database file |
+| Authentication | Registration, login, and token-based access | Email and password registration, signed JWTs, and server-side role checks |
+| Events | View upcoming events and search by name, venue, category, dates, or price | Search filters that can be combined, with date and price bounds |
+| Booking | Reserve a whole number of tickets within availability and store a booking record | A booking transaction that checks the event, deducts seats, and saves the quantity and total |
+| Cancellation | Only the owner can cancel, only before the event starts, and only once | A transaction that changes the booking status and returns the seats |
+| Admin | Add, edit, and remove events, and add seats | An admin screen and protected API endpoints |
+| Frontend | A responsive single-page app using HTML, CSS, Tailwind, and React | Sign-in, registration, discovery, My Bookings, and Admin screens |
+| Development process | Test-first development, meaningful tests, and a fresh Git history | Recorded **Red → Green → Refactor** stages and a test report |
+| Handoff | Setup instructions, screenshots, test results, and transparent AI disclosure | A README, four screenshots, a test report, and AI co-author credits |
+
+The job description emphasizes test-first development, clean code, and AI-assisted work too. In an interview, expect follow-ups such as “What did you test first?” and “How did you verify what AI generated?” alongside questions about the features. :codex-file-citation{path="C:/Users/dsouz/OneDrive/Desktop/Software Craftsperson Apprentice Job Description.pdf" purpose="source"}
+
+## 2. What happens when someone books two tickets
+
+Use the sample event **Jazz Under the Stars**. It starts with **24 available seats** at **₹650 per ticket**.
+
+1. **React sends the request.** The customer enters `2` and clicks **Book**. React sends `POST /api/events/{id}/book` with `{"tickets": 2}`. The HTTP `Authorization` header carries the login token.
+2. **FastAPI checks the request.** It verifies the token and looks up the signed-in account. It also validates that `tickets` is a positive integer. A decimal, string, boolean, or zero is rejected.
+3. **SQLite starts a write transaction.** The backend opens it using `BEGIN IMMEDIATE` **before reading availability**. It looks up the event, checks that it hasn’t started, and checks that two seats are still available.
+4. **The backend writes both changes.** It reduces availability to `22` and inserts a confirmed booking with the customer ID, event ID, ticket count, booking timestamp, and total. It calculates the total in paise, so it stores `130000` for **₹1,300**.
+5. **The browser refreshes the event list.** The customer sees `22 seats left`. **My Bookings** loads the reservation using the signed-in account ID.
+
+The two writes belong together. If the database failed to insert the booking after deducting the seats, the transaction would roll back the deduction. If two customers try to take the last seats, SQLite allows one writer to proceed first. The second writer checks availability after the first commits, so it sees the reduced count and gets a `409 Conflict` if there aren’t enough seats.
+
+Cancellation follows the same idea. The API checks ownership, status, and start time, then changes the booking to `cancelled` and restores the tickets in one transaction. In this example, the count goes back to `24`. A second cancellation is rejected, so the seats can only be returned once.
+
+**Read these three pieces together:** `book` and `cancel` in `backend/ticket_app/bookings.py`, `connect` in `backend/ticket_app/db.py`, and the last-seat test in `backend/tests/test_bookings.py`. You’ll see the behavior, the transaction that protects it, and the test that demonstrates it.
+
+## 3. What I used and why
+
+| Choice | Why it fits House Lights | When I’d consider an alternative |
+|---|---|---|
+| **Python + FastAPI** | FastAPI provides request validation, dependency injection for login and role checks, and interactive API docs at `/docs`. A route can declare the data it accepts and who may call it. | **Express + TypeScript** would make sense for a team that wants TypeScript across the stack. **Django** would make sense if the application needed its built-in admin, ORM, and account tooling. The kata calls for a custom React admin screen. |
+| **SQLite** | The application has three related tables, needs transactions, and should be easy for a reviewer to run. SQLite persists to a file and needs no separate database server. | **PostgreSQL** would be a stronger choice for a hosted app with several backend instances or heavy concurrent writes. SQLite serializes writers, which keeps this implementation simple and limits write throughput. |
+| **Python’s `sqlite3` and parameterized SQL** | You can read the queries and see where the transaction starts, which rows change, and when the changes commit. Bound parameters pass values to SQL separately from the statement. | An ORM such as **SQLAlchemy** would earn its place as the data model and query count grow. It could also help if the code needed to support multiple database engines. |
+| **Pydantic** | It validates request fields before route logic runs. For example, the booking endpoint requires an actual integer, and event times require timezone information. | Manual checks would be manageable for a tiny API. Here they would repeat across several forms and endpoints. Business rules still need explicit code because they depend on database state. |
+| **React + HTML/CSS + Tailwind** | React and Tailwind are required. React components cover the forms, event cards, bookings, and admin UI. Tailwind handles common spacing and layout, and CSS handles shared styling and responsive details. | Vanilla JavaScript, Vue, or Bootstrap are reasonable choices for other projects. React and Tailwind were specified for this assessment. |
+| **Vite** | It runs the frontend locally, builds it for preview, and proxies `/api` requests to FastAPI. The app can call relative API URLs in local development. | **Next.js** makes more sense when a project needs server-rendered pages or framework-level routing. House Lights already has a separate backend, and its main views are available after login. |
+| **JWT with PyJWT** | The brief requires token-based authentication. A signed token carries the user ID and expiry. The API verifies it, then reads the current role from SQLite. | An **opaque session token** stored server-side could support immediate revocation more directly. Here, signing out clears the token from the browser and the issued token expires after two hours. |
+| **PBKDF2 with a random salt** | Passwords are stored as salted hashes. Login hashes the submitted password with the saved salt and compares the result. Python provides the hashing function in its standard library. | **Argon2id** is a reasonable choice for a system where you’re adding a dedicated password-hashing library and tuning its resource settings. |
+| **pytest, FastAPI TestClient, coverage, and Playwright** | `pytest` runs the backend cases against isolated SQLite files. TestClient exercises routes and validation. Coverage measures which Python statements ran. Playwright exercised the compiled frontend in Edge against the running API. | Browser-only tests would make it harder to isolate backend failures. Backend-only tests wouldn’t show whether a customer can complete the booking flow through the UI. |
+
+One distinction worth remembering: **Pydantic checks the shape of the request. The booking code checks whether the request is allowed right now.** `2` can be a valid ticket quantity and still be rejected if only one seat is available.
+
+## 4. How the database and API are organized
+
+The database has three main tables:
+
+- **`users`** holds the email, password hash, and role. Public registration creates a customer. A local setup command creates admin accounts.
+- **`events`** holds the event code, name, venue, category, start time, price, and available seats. Codes are trimmed and uppercased. A database constraint rejects duplicates on both create and update.
+- **`bookings`** links a user to an event. It stores the quantity, total at booking time, timestamp, and status.
+
+Three decisions are especially useful to explain in an interview:
+
+- **Money is stored as integer paise.** A ₹199.95 ticket becomes `19995` paise. Three tickets cost exactly `59985` paise. The booking stores that total independently, so a later price change leaves the original reservation total intact. House Lights records the reservation total. Payment processing is outside the assessment.
+- **Dates are stored in UTC.** The API takes a timestamp with timezone information. The browser displays the time in the viewer’s timezone. This gives the backend a consistent way to decide whether an event has started.
+- **Deleted events retain their history.** The API records a deletion timestamp and hides the event from discovery. Existing bookings can still refer to that row. In this implementation, the deleted event’s code stays reserved.
+
+You don’t need to memorize every route. Know how to show representative ones:
+
+| Action | Endpoint | Example result |
+|---|---|---|
+| Register | `POST /api/auth/register` | `201` when a customer account is created |
+| Find events | `GET /api/events/search` | `200` with matching events |
+| Book | `POST /api/events/{id}/book` | `201` on success, `409` when availability is insufficient |
+| View own bookings | `GET /api/bookings/me` | `200` with reservations for the signed-in account |
+| Cancel | `POST /api/bookings/{id}/cancel` | `200` on success, `403` for someone else’s booking |
+| Delete an event | `DELETE /api/events/{id}` | `204` when an admin removes it |
+
+In this project, **`401`** means the request lacks valid authentication, **`403`** means the account lacks permission, **`404`** means the requested record is unavailable, **`409`** means the request conflicts with current state, and **`422`** means the input failed validation.
+
+## 5. How the test-first work was done
+
+**Red** means writing a test and observing it fail for the expected reason. **Green** means implementing the behavior and seeing the test pass. **Refactor** means improving the structure while preserving the behavior the tests cover.
+
+A concrete example from the Git history:
+
+1. Booking tests were added before the booking endpoints existed. They covered valid booking, invalid quantities, past events, ownership, repeat cancellation, and two requests competing for the final seats.
+2. The new booking tests failed. The existing authentication and event features still passed their tests.
+3. Booking and cancellation were implemented with transactions. The suite reached **30 passing tests**.
+4. Two more test-first cases covered preserving seat inventory during edits and allowing admins to manage past events. The suite reached **32 passing tests**.
+5. The SQLite schema was moved into `schema.sql` and the full suite passed again.
+
+The final backend run measured **97% line coverage** across the API and database modules, with the separate setup CLI excluded. Coverage tells you what code ran. The assertions tell you what behavior was checked. The last-seat test asserts that **one request succeeds, the other gets a conflict, one booking is stored, and zero seats remain**. The Edge check separately covered registration, search, booking, cancellation, admin actions, and mobile filtering.
+
+## 6. Questions to practise out loud
+
+**What if someone changes the React code to show the Admin button?**  
+The button only controls what appears on screen. The backend verifies the token and loads the user’s role from SQLite. A customer calling an admin endpoint directly receives `403`.
+
+**What if a customer opens an event when it has five seats, but someone else books them first?**  
+The number on screen is a snapshot. The backend reads current availability inside the write transaction. If the seats are gone, the request gets `409` and the UI refreshes the listing.
+
+**Why do you have an “Add seats” action when admins can edit events?**  
+Editing the name or venue should preserve the live inventory. If an admin opens an edit form showing 24 seats and someone books two while the form is open, saving a new venue should leave the count at 22. **Add seats** applies an explicit increase to the current count.
+
+**How would you take this beyond the assessment?**  
+I’d look at PostgreSQL if concurrent writes and multiple server instances became important. I’d add database migrations as the schema evolves, and pagination if event or booking lists grow. Each choice addresses a specific limitation of the current local implementation.
+
+**How did you use AI?**  
+An accurate starting point is: “I used OpenAI Codex to help generate and test the implementation. The repository credits it in the commit history and explains its role in the README.” Then describe a check **you actually performed**. For example, after running the demo yourself, you can explain how you verified the seat count fell from 24 to 22, returned to 24 after cancellation, and how that corresponds to the code and tests.
+
+**If you only have time for one rehearsal**, run the two-ticket booking and cancellation yourself, then open the last-seat test and explain why the transaction starts **before** the availability check. Finally, add the complete Codex chat export or share link under `prompts/` and record your own review in **My AI Usage**. Those are still pending in the review bundle.
+
+[Detailed walkthrough with file locations and submission steps](./outputs/House-Lights-Walkthrough.md)
+
+> Now I need you to give me a step -by-step guide for deploying House Lights on Render and using Neon PostgreSQL, including the changes needed to move from SQLite
+
+> I’ll check the current House Lights code and the official Render and Neon docs so the guide covers both deployment and the PostgreSQL changes that keep booking and cancellation safe.
+</details>
+
+**The current House Lights repository already supports PostgreSQL and includes a Render-ready `Dockerfile`.** The original `House-Lights-review.bundle` is the older SQLite-only snapshot. Start with the newer repository, which includes commit `5b78336` (`feat: deploy the app with persistent PostgreSQL storage`). From there, deploying to Neon is mainly configuration. Moving any existing SQLite rows is a separate step.
+
+The deployment uses **one Render web service**. Docker builds React, FastAPI serves the built pages and `/api` from the same URL, and FastAPI connects to Neon. The browser only talks to Render.
+
+## 1. Check that you have the PostgreSQL-ready code
+
+From the root of your House Lights repository in PowerShell, run:
+
+```powershell
+Test-Path .\Dockerfile
+Select-String -Path .\backend\requirements.txt -Pattern 'psycopg'
+git log --all --oneline --grep="persistent PostgreSQL"
+```
+
+You should see `True`, a `psycopg[binary]` dependency, and the PostgreSQL commit. If these are missing, you’re probably in a clone of the original review bundle. Use the newer repository for deployment.
+
+For a new Render service, push the deployment branch to a GitHub repository you control. A **private repository** works with Render’s GitHub integration. If there’s already a Render service for House Lights, use its existing linked repository and branch. [Render’s first deployment guide](https://render.com/docs/your-first-deploy)
+
+## 2. Create or select your Neon database
+
+1. Open the [Neon Console](https://console.neon.tech/) and create a project for House Lights. If you’re updating an existing deployment and want to keep its records, select the Neon project and database it already uses.
+2. Choose a Neon region near your Render service to reduce database round-trip time.
+3. In Neon, click **Connect**. Select the branch, database, and role. For this repository’s first deployment, turn **Connection pooling** off and copy the **direct** PostgreSQL connection string. The app initializes its tables at startup, and the test fixture uses connection options for isolated schemas. A direct connection is the simplest starting point.
+4. Copy the URI as provided, including its TLS parameters. It contains the database password. Store it in Render’s environment settings and use it locally only when connecting to Neon. [Neon connection strings](https://neon.com/docs/connect/connect-from-any-app) · [Neon connection pooling](https://neon.com/docs/connect/connection-pooling)
+
+## 3. Configure the web service in Render
+
+In the [Render Dashboard](https://dashboard.render.com/), choose **New → Web Service**, connect your GitHub repository, and select the branch with the updated code. For an existing service, review these settings on that service instead.
+
+| Render setting | Value |
+|---|---|
+| Language or runtime | **Docker** |
+| Root Directory | Leave blank to use the repository root |
+| Dockerfile Path | `./Dockerfile` |
+| Docker Command | Leave blank to use the Dockerfile’s `CMD` |
+| Health Check Path | `/openapi.json` for an HTTP check that FastAPI started |
+| Region | A region close to your Neon project |
+| Instance type | **Free** is suitable for an assessment demo if you’re comfortable with a cold start |
+
+Keeping the root at the repository level matters because the Docker build copies both `frontend/` and `backend/`. The Dockerfile binds Uvicorn to `0.0.0.0` and uses the `PORT` supplied by Render. On the Free plan, Render can spin the service down after inactivity, so the first visit can take a little while. [Render Docker settings](https://render.com/docs/docker) · [Web service ports](https://render.com/docs/web-services#port-binding) · [Free instance behavior](https://render.com/docs/free)
+
+Under **Environment**, add:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | The full direct Neon URI |
+| `TICKET_SECRET` | A random signing secret, at least 32 bytes. Keep the same value across deploys unless you intend to invalidate existing login tokens. |
+| `TICKET_SEED_EVENTS` | Set to `1` to load sample events into a fresh demo database. Leave it unset when importing your own catalogue. |
+
+Generate the signing secret locally and paste the result into Render:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Keep both secrets on the backend. The Dockerfile already sets `TICKET_FRONTEND_DIR`. Click **Deploy Web Service**, then watch the build and startup logs. The first successful startup initializes the PostgreSQL tables. [Render deployment lifecycle](https://render.com/docs/deploys)
+
+## 4. Create your first admin on Neon
+
+From the updated repository, run the setup command in PowerShell. At the first hidden prompt, paste the **same Neon URI** you set on Render. Replace `admin@example.com` with your preferred admin email.
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+$neonUri = Read-Host "Paste the Neon connection string" -AsSecureString
+$env:DATABASE_URL = [System.Net.NetworkCredential]::new("", $neonUri).Password
+
+.\.venv\Scripts\python.exe -m ticket_app.setup_data create-admin admin@example.com
+
+Remove-Item Env:DATABASE_URL
+Remove-Variable neonUri
+```
+
+The command prompts for the admin password twice. If that admin already exists in the target database, use `reset-admin-password` with the same email when you need to change its password. The public registration form creates a customer account.
+
+## 5. Understand what changed from SQLite
+
+These changes are already in the newer checkout. They’re also the parts to implement if you’re adapting the original bundle yourself.
+
+| Area | Change |
+|---|---|
+| **Connection** | `backend/ticket_app/db.py` uses Psycopg 3 when `DATABASE_URL` points to PostgreSQL. With no `DATABASE_URL`, local development still uses `TICKET_DB` or `booking.sqlite3`. |
+| **Query parameters** | SQLite uses `?` placeholders and Psycopg uses `%s`. The database adapter translates the app’s placeholders while keeping the values separately bound. |
+| **Schema and IDs** | The PostgreSQL initializer creates identity columns and uses `BIGINT` for integer fields. Inserts that need the new ID use `RETURNING`. Existing constraints and indexes still protect the data. |
+| **Duplicate handling** | The database adapter recognizes PostgreSQL’s unique-violation code `23505`. Duplicate emails and event codes still become clear API errors. |
+| **Booking concurrency** | SQLite starts with `BEGIN IMMEDIATE`. PostgreSQL uses `SELECT … FOR UPDATE` on the relevant event row before checking seats or holds. Cancellation locks the booking and event before checking status and restoring inventory. |
+| **Frontend** | The frontend still sends requests to `/api`. FastAPI serves the compiled React app on the same origin, so the UI needs no Neon credentials or separate API hostname. |
+
+The concurrency change is the one to understand best. If two users try to reserve the same final seats, the second PostgreSQL transaction waits for the first transaction’s event lock. Once it gets the lock, it reads the updated inventory and applies the booking rules. The inventory change and booking insert still commit together. [PostgreSQL row-level locking](https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS) · [Psycopg transaction behavior](https://www.psycopg.org/psycopg3/docs/basic/usage.html#connection-context)
+
+## 6. Decide whether to bring over your SQLite data
+
+**For a fresh assessment demo**, start with an empty Neon database, seed the catalogue, and create an admin. That’s the shortest path.
+
+**If you need to keep existing accounts, events, or reservations**, changing `DATABASE_URL` only switches the database the app connects to. The current repository initializes the PostgreSQL schema but does **not** include a SQLite data importer. For that case:
+
+1. Back up the SQLite database and stop writes before taking the copy.
+2. Create the destination schema on an empty Neon database. Leave demo seeding off to avoid collisions.
+3. Import records in foreign-key order, preserving primary keys, existing password hashes, exact prices in paise, and booking statuses. Import users and events first, then dependent records such as bookings, assignments, showtimes, and organizer ownership. Decide whether to discard expired checkout holds.
+4. Advance the identity sequences for `users`, `events`, and `bookings` past the largest imported IDs so future inserts receive fresh IDs.
+5. Compare row counts, sign in with an imported account, and verify a booking and cancellation before pointing the live service at the imported database.
+
+## 7. Verify the deployed app
+
+1. Open your Render URL. Confirm the React app loads and `/docs` opens the API documentation.
+2. Register a test customer, book seats, and confirm the reservation appears in **My Bookings**. Refresh, then cancel it and confirm the seats return.
+3. Sign in as the admin you created on Neon. Create an event and add seats. In Neon’s SQL Editor, confirm that the event appears in the `events` table for the same branch and database.
+4. Redeploy the service from Render. Confirm that your test record persists. This verifies that the app is writing to Neon across deployments.
+5. Run `python -m pytest -q` from `backend` with `TEST_POSTGRES_URL` set to a **separate development database using its direct URI**. The test fixture creates and drops temporary schemas. Pay particular attention to the final-seat race, seat holds, and repeat cancellation.
+
+If startup fails, check the Render logs first. `password authentication failed` points to the Neon URI or role credentials. `permission denied for schema public` means the configured role may lack the privileges needed for startup initialization. If the app loads but your data is empty, check that `DATABASE_URL` is set and points to the intended Neon branch and database. [Neon connection troubleshooting](https://neon.com/docs/connect/connection-errors) · [Render deploy troubleshooting](https://render.com/docs/troubleshooting-deploys)
+
+> Now I need you to push my project onto Github into my HouseLights repository
+
+> I’ll check which GitHub repository the project points to, review the pending changes, and push the project once I’ve verified the destination.
+</details>
+
+Pushed House Lights and its full Git history to [Charles-Dsouza3/house-lights](https://github.com/Charles-Dsouza3/house-lights). I verified that GitHub’s `main` branch points to commit `22746e0`, which includes the updated README and organizer screenshots.
+
+This was a GitHub push only. Your existing Render service still needs to be pointed at `house-lights` if you want it to deploy from this repository.
