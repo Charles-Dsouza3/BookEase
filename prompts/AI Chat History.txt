@@ -1,4 +1,4 @@
-Chat link: https://chatgpt.com/s/cx_6b1d929248bc8191b386e7ed79cbda96
+Chat link: https://chatgpt.com/s/cx_6b1d9b93e83c81918c0d2d542347902d
 
 # Complete Incubyte assessment
 
@@ -12,8 +12,6 @@ Chat link: https://chatgpt.com/s/cx_6b1d929248bc8191b386e7ed79cbda96
 > Attachments:
 > - Event Ticket Booking System Incubyte Assessment.pdf: `D:/Resume/Incubyte/Event Ticket Booking System Incubyte Assessment.pdf`
 > - Software Craftsperson Apprentice Job Description.pdf: `~/OneDrive/Desktop/Software Craftsperson Apprentice Job Description.pdf`
-
-<details><summary>5 previous messages</summary>
 
 > I’ll use the PDF skill to read both attachments, identify what Incubyte expects, and check any rules about outside help before starting the implementation.
 >
@@ -334,11 +332,28 @@ The concurrency change is the one to understand best. If two users try to reserv
 
 If startup fails, check the Render logs first. `password authentication failed` points to the Neon URI or role credentials. `permission denied for schema public` means the configured role may lack the privileges needed for startup initialization. If the app loads but your data is empty, check that `DATABASE_URL` is set and points to the intended Neon branch and database. [Neon connection troubleshooting](https://neon.com/docs/connect/connection-errors) · [Render deploy troubleshooting](https://render.com/docs/troubleshooting-deploys)
 
-> Now I need you to push my project onto Github into my HouseLights repository
+> Can you once test my deployed House Lights and see if there is any issue
+> [https://house-lights-charles.onrender.com/](https://house-lights-charles.onrender.com/)
 
-> I’ll check which GitHub repository the project points to, review the pending changes, and push the project once I’ve verified the destination.
+> I’ll test the deployed site as a customer, including registration, search, booking, cancellation, and the mobile layout. I’ll use a disposable test account and cancel any reservation I create.
+>
+> <details><summary>Created a file, ran a command</summary>
+>
+> - Ran `Get-Content work/ticket-booking/frontend/src/Events.jsx | Select-Object -Skip 39 -First 45; Get-Content work/ticket-booking/frontend/src/ShowtimePicker.jsx | Select-Object -Skip 40 -First 44; Get-Content work/ticket-booking/frontend/src/main.jsx | Select-Object -Last 40`
+> - Wrote `./work/browser-check/deployed-review.cjs` (+173 -0)
+>
+> </details>
 </details>
 
-Pushed House Lights and its full Git history to [Charles-Dsouza3/house-lights](https://github.com/Charles-Dsouza3/house-lights). I verified that GitHub’s `main` branch points to commit `22746e0`, which includes the updated README and organizer screenshots.
+I tested the [deployed House Lights site](https://house-lights-charles.onrender.com/) in Microsoft Edge. **I found no issues in the customer flows I tested.**
 
-This was a GitHub push only. Your existing Render service still needs to be pointed at `house-lights` if you want it to deploy from this repository.
+| Check | Result |
+|---|---|
+| Registration, sign-out, and sign-in | Passed |
+| Event search and saving or removing an event | Passed, including persistence after reload |
+| Mobile layout at 390 px | Passed, with no page-wide horizontal overflow during search or seat selection |
+| Showtime selection, seat hold, and checkout | Booked two seats for *Avengers: Doomsday*. The saved total matched the checkout total of ₹2,400. |
+| Booking history and cancellation | The booking survived reload. Cancellation freed both seats. |
+| API access and browser errors | Signed-out access to booking history returned `401` as expected. No unexpected HTTP errors or browser exceptions appeared during the test. |
+
+The test reservation was cancelled and both seats are available again. The disposable account and its cancelled booking record remain. Admin and organizer workflows were outside this test.
