@@ -1,0 +1,123 @@
+.auth-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  overflow: hidden;
+  max-width: 1120px;
+  min-height: clamp(590px, 76svh, 720px);
+  margin: clamp(28px, 6vh, 72px) auto 0;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--panel);
+}
+
+.auth-poster {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 57%;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(0deg, #050c0dda, transparent 65%), url('/images/jazz-club.png') 67% center / cover;
+}
+
+.poster-right { inset: 0 0 0 auto; }
+.auth-poster h1 {
+  position: absolute;
+  left: 8%;
+  bottom: 10%;
+  font-size: clamp(3rem, 5.6vw, 5.25rem);
+  letter-spacing: -.065em;
+  line-height: .98;
+}
+.poster-right h1 { left: 24%; }
+.auth-wave {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  fill: var(--panel);
+}
+.poster-right .auth-wave { transform: scaleX(-1); }
+.auth-poster[aria-hidden=true] { visibility: hidden; }
+.has-switched .auth-poster[aria-hidden=true] h1 {
+  animation: poster-title 120ms ease-in reverse both;
+}
+.has-switched .auth-poster[aria-hidden=false] h1 {
+  animation: poster-title 180ms 740ms ease-out both;
+}
+@keyframes poster-title {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Pull the old edge out, then let the incoming wave stretch and settle. */
+.has-switched .auth-poster[aria-hidden=true] {
+  animation: hide-poster 360ms both;
+}
+.has-switched .auth-poster[aria-hidden=true] path {
+  animation: wave-out 360ms ease-in both;
+}
+.has-switched .auth-poster[aria-hidden=false] {
+  animation: show-poster 600ms 300ms both;
+}
+.has-switched .auth-poster[aria-hidden=false] path {
+  animation: wave-in 600ms 300ms cubic-bezier(.22,.7,.28,1) both;
+}
+@keyframes hide-poster {
+  0%, 99% { visibility: visible; }
+  100% { visibility: hidden; }
+}
+@keyframes show-poster {
+  0% { visibility: hidden; }
+  1%, 100% { visibility: visible; }
+}
+@keyframes wave-out {
+  45% { d: path("M 59 0 C 80 32 39 34 67 57 C 90 75 65 87 63 100 H 102 V 0 Z"); }
+  100% { d: path("M -3 0 C -3 20 -3 35 -3 50 C -3 65 -3 80 -3 100 H 102 V 0 Z"); }
+}
+@keyframes wave-in {
+  0% { d: path("M -3 0 C -3 20 -3 35 -3 50 C -3 65 -3 80 -3 100 H 102 V 0 Z"); }
+  42% { d: path("M 48 0 C 51 26 99 32 70 53 C 36 75 82 79 68 100 H 102 V 0 Z"); }
+  72% { d: path("M 76 0 C 98 17 97 34 88 49 C 72 72 91 82 88 100 H 102 V 0 Z"); }
+  100% { d: path("M 72 0 C 87 14 103 28 94 49 C 87 67 76 79 84 100 H 102 V 0 Z"); }
+}
+
+.auth-form {
+  position: relative;
+  display: grid;
+  grid-column: 2;
+  gap: 16px;
+  width: min(72%, 370px);
+  margin: 40px auto;
+}
+.is-registering .auth-form { grid-column: 1; }
+.auth-form h2 { margin-bottom: 6px; letter-spacing: -.04em; font-size: clamp(2rem, 3vw, 2.6rem); }
+.auth-form label { font-size: .88rem; color: var(--paper); }
+.auth-form input[aria-invalid=true] { border-color: #ff8473; }
+.auth-form .primary { margin-top: 6px; font-size: 1rem; }
+.auth-form .text-button { padding: 6px 0; min-height: 40px; }
+.auth-form .text-button + .text-button { margin-top: -14px; color: var(--muted); }
+.auth-form .error { font-size: .9rem; }
+.has-switched .auth-form { animation: reveal-form 320ms 280ms both; }
+@keyframes reveal-form {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 850px) {
+  .auth-stage { display: block; max-width: 480px; margin-top: 20px; min-height: 0; border-radius: 20px; }
+  .auth-poster { width: 100%; height: 155px; background-position: center 38%; }
+  .auth-poster h1 { font-size: clamp(1.8rem, 9vw, 2.25rem); left: 6%; bottom: 24%; }
+  .auth-poster .auth-wave { transform: none; inset: auto 0 -1px; height: 100%; }
+  .auth-wave path { transform: translate(100px, 0) rotate(90deg); }
+  .poster-right .auth-wave { transform: scaleX(-1); }
+  .auth-form { width: auto; margin: 0; padding: 170px clamp(18px, 6vw, 32px) 22px; gap: 12px; }
+  .auth-form h2 { font-size: 1.75rem; }
+  .auth-form input { margin-top: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-stage * { animation: none !important; }
+}

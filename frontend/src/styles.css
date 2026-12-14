@@ -116,12 +116,6 @@ main { padding-bottom: 5rem; }
 .admin-banner-thumb { width: 120px; height: 68px; margin-bottom: 10px; object-fit: cover; border: 1px solid var(--line); border-radius: 8px; }
 .status { @apply text-sm capitalize; color: var(--acid); }
 .cancelled { color: #ff8473; }
-.auth-grid { @apply grid items-center gap-10; grid-template-columns: 1.2fr minmax(320px, .8fr); max-width: 1050px; margin-inline: auto; padding-top: clamp(4rem, 14vh, 9rem); }
-.auth-grid > div:first-child { padding: 2rem 0; }
-.auth-grid > div:first-child::before { display: block; width: 140px; height: 4px; margin-bottom: 2rem; background: linear-gradient(90deg, var(--accent), var(--acid)); content: ''; }
-.auth-grid .panel { box-shadow: 0 25px 75px #00000045; }
-.auth-grid .panel h2 { margin-bottom: .5rem; }
-.auth-grid .intro { color: var(--muted); font-size: 1.1rem; line-height: 1.7; }
 .filter-toggle { display: none; }
 
 @media (min-width: 1100px) {
@@ -156,8 +150,6 @@ main { padding-bottom: 5rem; }
   .list-heading { margin-top: 2rem; }
   .booking-row, .admin-row { grid-template-columns: minmax(0, 1fr); }
   .admin-row > form, .booking-row > button { grid-column: auto; }
-  .auth-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: 3rem; }
-  .auth-grid > div:first-child { padding: 1rem 0; }
   .panel { border-radius: 1.15rem; }
 }
 
