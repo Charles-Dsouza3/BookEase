@@ -4,7 +4,7 @@ BookEase is a ticket booking app for the Incubyte TDD kata. Customers can sign u
 
 The frontend uses HTML, CSS, React and Tailwind. Vite sends requests under `/api` to the FastAPI backend during local development and preview. SQLite stores user accounts, events and bookings in a file for local setup. The hosted configuration uses PostgreSQL.
 
-*Live demo:* <https://house-lights-charles.onrender.com/>
+*Live demo:* <https://bookease-charles.onrender.com/>
 
 ## Run locally
 
@@ -44,7 +44,7 @@ Open [BookEase](http://127.0.0.1:5173). Create a customer account to try booking
 
 ## Deployment
 
-Open the [live BookEase demo](https://house-lights-charles.onrender.com). The free Render instance may take a moment to wake up after inactivity.
+Open the [live BookEase demo](https://bookease-charles.onrender.com). The free Render instance may take a moment to wake up after inactivity.
 
 The root Dockerfile builds the React frontend and serves it from FastAPI alongside `/api`. Render supplies the web server port. Configure `DATABASE_URL` with the hosted PostgreSQL connection string and set `TICKET_SECRET` to a random value of at least 32 bytes in the deployment environment. Set `TICKET_SEED_EVENTS=1` to load the demo catalogue. The seed command keeps existing rows and skips event codes that already exist. Use a separate PostgreSQL database for tests.
 
