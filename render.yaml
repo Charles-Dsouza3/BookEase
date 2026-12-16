@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: bookease-charles
+    runtime: docker
+    plan: free
+    region: ohio
+    branch: main
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        fromService:
+          type: web
+          name: book-ease-charles
+          envVarKey: DATABASE_URL
+      - key: TICKET_SECRET
+        fromService:
+          type: web
+          name: book-ease-charles
+          envVarKey: TICKET_SECRET
+      - key: TICKET_SEED_EVENTS
+        fromService:
+          type: web
+          name: book-ease-charles
+          envVarKey: TICKET_SEED_EVENTS
