@@ -87,7 +87,7 @@ function calendarLink(booking) {
   const escape = value => String(value).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/[;,]/g, '\\$&')
   const date = value => new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//House Lights//Bookings//EN', 'BEGIN:VEVENT',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BookEase//Bookings//EN', 'BEGIN:VEVENT',
     `UID:booking-${booking.id}@house-lights`, `DTSTAMP:${date(booking.booked_at)}`,
     `DTSTART:${date(booking.event_starts_at)}`, `SUMMARY:${escape(booking.event_name)}`,
     `LOCATION:${escape(booking.event_venue)}`, 'END:VEVENT', 'END:VCALENDAR',
@@ -95,7 +95,7 @@ function calendarLink(booking) {
   const url = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = `house-lights-booking-${booking.id}.ics`
+  link.download = `bookease-booking-${booking.id}.ics`
   link.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

@@ -143,7 +143,7 @@ function MemberArea({ session, onLogout }) {
     <>
       <header className="topbar">
         <div className="page-width topbar-inner">
-          <span className="brand">House Lights<span className="accent">.</span></span>
+          <span className="brand">BookEase<span className="accent">.</span></span>
           <nav aria-label="Main navigation">
             <button aria-current={page === 'events' ? 'page' : undefined} disabled={pending || saving !== null} onClick={() => navigate('events')}>Events</button>
             <button aria-current={page === 'saved' ? 'page' : undefined} disabled={pending || saving !== null} onClick={() => navigate('saved')}>Saved</button>
@@ -210,7 +210,7 @@ function App() {
   return (
     <>
       <header className="topbar"><div className="page-width topbar-inner">
-        <span className="brand">House Lights<span className="accent">.</span></span>
+        <span className="brand">BookEase<span className="accent">.</span></span>
       </div></header>
       <main className="page-width">
         {message && <p role="status" className="feedback">{message}</p>}

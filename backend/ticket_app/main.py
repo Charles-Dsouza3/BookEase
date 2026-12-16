@@ -11,7 +11,7 @@ from .setup_data import seed_events
 
 
 def create_app(database_path, secret):
-    app = FastAPI(title="Event Ticket Booking")
+    app = FastAPI(title="BookEase | Event Ticket Booking")
     init_db(database_path)
     app.state.database_path = database_path
     app.state.secret = secret

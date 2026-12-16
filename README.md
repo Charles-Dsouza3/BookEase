@@ -1,6 +1,6 @@
-# House Lights
+# BookEase
 
-House Lights is a ticket booking app for the Incubyte TDD kata. Customers can sign up, find upcoming events, book tickets and cancel their own bookings before an event starts. Admins can add, edit and remove events, set their banner image, and increase seat availability.
+BookEase is a ticket booking app for the Incubyte TDD kata. Customers can sign up, find upcoming events, book tickets and cancel their own bookings before an event starts. Admins can add, edit and remove events, set their banner image, and increase seat availability.
 
 The frontend uses HTML, CSS, React and Tailwind. Vite sends requests under `/api` to the FastAPI backend during local development and preview. SQLite stores user accounts, events and bookings in a file for local setup. The hosted configuration uses PostgreSQL.
 
@@ -40,11 +40,11 @@ npm run dev
 
 In PowerShell, use `npm.cmd` if the PowerShell execution policy blocks `npm.ps1`. For a compiled build, run `npm run build` then `npm run preview` with the backend running. Stop the development server before starting preview because both use port 5173.
 
-Open [House Lights](http://127.0.0.1:5173). Create a customer account to try booking. Sign in with the account created by `create-admin` to see the Admin page.
+Open [BookEase](http://127.0.0.1:5173). Create a customer account to try booking. Sign in with the account created by `create-admin` to see the Admin page.
 
 ## Deployment
 
-Open the [live House Lights demo](https://house-lights-charles.onrender.com). The free Render instance may take a moment to wake up after inactivity.
+Open the [live BookEase demo](https://house-lights-charles.onrender.com). The free Render instance may take a moment to wake up after inactivity.
 
 The root Dockerfile builds the React frontend and serves it from FastAPI alongside `/api`. Render supplies the web server port. Configure `DATABASE_URL` with the hosted PostgreSQL connection string and set `TICKET_SECRET` to a random value of at least 32 bytes in the deployment environment. Set `TICKET_SEED_EVENTS=1` to load the demo catalogue. The seed command keeps existing rows and skips event codes that already exist. Use a separate PostgreSQL database for tests.
 
@@ -62,7 +62,7 @@ Run this from `backend`, replacing the example email with the one you used to cr
 .\.venv\Scripts\python.exe -m ticket_app.setup_data reset-admin-password admin@example.com
 ```
 
-Enter the new password twice at the hidden prompts. For the local app, use the same SQLite file as the running backend. For the hosted app, set `DATABASE_URL` in that shell to the House Lights PostgreSQL connection string first. Sign out and sign in with the new password after the reset.
+Enter the new password twice at the hidden prompts. For the local app, use the same SQLite file as the running backend. For the hosted app, set `DATABASE_URL` in that shell to the BookEase PostgreSQL connection string first. Sign out and sign in with the new password after the reset.
 
 ## Views
 
